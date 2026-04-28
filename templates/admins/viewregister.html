@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Registered Users</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+
+/* ROOT */
+:root {
+    --bg: #020617;
+    --glass: rgba(255,255,255,0.05);
+    --border: rgba(255,255,255,0.1);
+    --text: #e2e8f0;
+    --accent: #8b5cf6;
+}
+
+/* RESET */
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: radial-gradient(circle at top, #1e1b4b, #020617);
+    color: var(--text);
+}
+
+/* GLOW */
+body::before, body::after {
+    content: "";
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, #8b5cf6, transparent);
+    filter: blur(150px);
+    z-index: -1;
+}
+body::before { top:-100px; left:-100px; }
+body::after { bottom:-100px; right:-100px; }
+
+/* NAVBAR */
+header {
+    position: fixed;
+    width: 100%;
+    top: 0;
+    backdrop-filter: blur(20px);
+    background: rgba(2,6,23,0.6);
+    border-bottom: 1px solid var(--border);
+    z-index: 1000;
+}
+
+.navbar {
+    max-width: 1300px;
+    margin:auto;
+    padding: 1rem 2rem;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.navbar h1 {
+    font-weight:600;
+    background: linear-gradient(90deg,#a78bfa,#38bdf8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.navbar ul {
+    display:flex;
+    gap:1rem;
+    list-style:none;
+}
+
+.navbar a {
+    text-decoration:none;
+    color:var(--text);
+    padding:8px 14px;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    transition:0.3s;
+}
+
+.navbar a:hover {
+    background: var(--glass);
+}
+
+/* MAIN */
+.container {
+    max-width:1200px;
+    margin:120px auto;
+    padding:2rem;
+}
+
+/* TITLE */
+.title-section {
+    text-align:center;
+    margin-bottom:2rem;
+}
+
+.title-section h2 {
+    font-size:2rem;
+    background: linear-gradient(90deg,#a78bfa,#38bdf8);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+/* TABLE CARD */
+.table-wrapper {
+    background: var(--glass);
+    border:1px solid var(--border);
+    backdrop-filter:blur(20px);
+    padding:1.5rem;
+    border-radius:20px;
+    box-shadow: 0 25px 80px rgba(0,0,0,0.6);
+    overflow-x:auto;
+}
+
+/* TABLE */
+table {
+    width:100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding:14px;
+    text-align:center;
+    border-bottom:1px solid var(--border);
+}
+
+th {
+    color:#a78bfa;
+}
+
+tr:hover {
+    background: rgba(255,255,255,0.05);
+}
+
+/* BUTTONS */
+.btn {
+    padding:6px 12px;
+    border:none;
+    border-radius:8px;
+    font-weight:600;
+    font-size:0.85rem;
+    cursor:pointer;
+    text-decoration:none;
+    transition:0.3s;
+    display:inline-block;
+    margin:2px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg,#22c55e,#16a34a);
+    color:white;
+}
+
+.btn-primary:hover {
+    transform:translateY(-2px);
+}
+
+.btn-secondary {
+    background: linear-gradient(135deg,#facc15,#eab308);
+    color:black;
+}
+
+.btn-secondary:hover {
+    transform:translateY(-2px);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg,#ef4444,#dc2626);
+    color:white;
+}
+
+.btn-danger:hover {
+    transform:translateY(-2px);
+}
+
+/* BADGES */
+.badge {
+    padding:6px 12px;
+    border-radius:20px;
+    font-weight:600;
+    font-size:0.8rem;
+}
+
+.badge-warning {
+    background: rgba(250,204,21,0.15);
+    color:#facc15;
+}
+
+.badge-success {
+    background: rgba(34,197,94,0.15);
+    color:#22c55e;
+}
+
+.badge-secondary {
+    background: rgba(148,163,184,0.15);
+    color:#94a3b8;
+}
+
+/* ALERTS */
+.alert {
+    margin-bottom:1.5rem;
+    padding:0.9rem;
+    border-radius:10px;
+    text-align:center;
+}
+
+.alert-error {
+    background: rgba(248,113,113,0.1);
+    border:1px solid rgba(248,113,113,0.3);
+    color:#f87171;
+}
+
+.alert-success {
+    background: rgba(34,197,94,0.1);
+    border:1px solid rgba(34,197,94,0.3);
+    color:#22c55e;
+}
+
+.alert-info {
+    background: rgba(59,130,246,0.1);
+    border:1px solid rgba(59,130,246,0.3);
+    color:#3b82f6;
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+    .navbar { flex-direction:column; }
+    .navbar ul { flex-direction:column; margin-top:1rem; }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="navbar">
+        <h1>Admin Dashboard</h1>
+        <ul>
+            <li><a href="{% url 'AdminHome' %}"><i data-lucide="home"></i> Home</a></li>
+            <li><a href="{% url 'RegisterUsersView' %}"><i data-lucide="users"></i> User Details</a></li>
+            <li><a href="{% url 'base' %}"><i data-lucide="log-out"></i> Logout</a></li>
+        </ul>
+    </div>
+</header>
+
+<div class="container">
+
+<!-- 🔥 DJANGO MESSAGES -->
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert 
+            {% if message.tags == 'error' %}alert-error
+            {% elif message.tags == 'success' %}alert-success
+            {% else %}alert-info
+            {% endif %}">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+<div class="title-section">
+    <h2>Registered User Details</h2>
+</div>
+
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>S.No</th>
+                <th>Name</th>
+                <th>Login ID</th>
+                <th>Mobile</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for user in data %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ user.name }}</td>
+                <td>{{ user.loginid }}</td>
+                <td>{{ user.mobile }}</td>
+                <td>{{ user.email }}</td>
+
+                <td>
+                    {% if user.status == 'waiting' %}
+                        <span class="badge badge-warning">Waiting</span>
+                    {% elif user.status == 'activated' %}
+                        <span class="badge badge-success">Activated</span>
+                    {% elif user.status == 'deactivated' %}
+                        <span class="badge badge-secondary">Deactivated</span>
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if user.status == 'waiting' or user.status == 'deactivated' %}
+                        <a class="btn btn-primary" href="{% url 'ActivaUsers' %}?uid={{ user.id }}">Activate</a>
+                    {% endif %}
+
+                    {% if user.status == 'activated' %}
+                        <a class="btn btn-secondary" href="{% url 'deactivate_user' %}?uid={{ user.id }}">Deactivate</a>
+                    {% endif %}
+
+                    <a class="btn btn-danger" href="{% url 'delete_user' %}?uid={{ user.id }}" onclick="return confirm('Are you sure you want to delete this user?');">
+                        Delete
+                    </a>
+                </td>
+            </tr>
+
+            {% empty %}
+            <tr>
+                <td colspan="8">No registered users found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+</div>
+
+<script>
+lucide.createIcons();
+</script>
+
+</body>
+</html>

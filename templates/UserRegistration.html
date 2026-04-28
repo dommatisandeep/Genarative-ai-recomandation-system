@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>User Registration</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+
+/* ROOT */
+:root {
+    --bg: #020617;
+    --glass: rgba(255,255,255,0.05);
+    --border: rgba(255,255,255,0.1);
+    --text: #e2e8f0;
+    --accent: #8b5cf6; /* added */
+}
+
+/* RESET */
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: radial-gradient(circle at top, #1e1b4b, #020617);
+    color: var(--text);
+    overflow-x: hidden; /* added */
+}
+
+/* FLOATING GLOW BACKGROUND (added) */
+body::before, body::after {
+    content: "";
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, #8b5cf6, transparent);
+    filter: blur(150px);
+    z-index: -1;
+}
+body::before { top:-100px; left:-100px; }
+body::after { bottom:-100px; right:-100px; }
+
+/* NAVBAR */
+header {
+    position: fixed;
+    width: 100%;
+    top: 0;
+    backdrop-filter: blur(20px);
+    background: rgba(2,6,23,0.7);
+    border-bottom: 1px solid var(--border);
+    z-index: 1000;
+}
+
+.navbar {
+    max-width: 1300px;
+    margin:auto;
+    padding: 1rem 2rem;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.navbar h1 {
+    background: linear-gradient(90deg,#a78bfa,#38bdf8);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+/* NAV LINKS */
+.navbar ul {
+    display:flex;
+    gap:1rem;
+    list-style:none;
+}
+
+.navbar a {
+    color:var(--text);
+    text-decoration:none;
+    padding:8px 14px;
+    border-radius:8px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    transition:0.3s;
+}
+
+.navbar a i {
+    width:18px;
+    height:18px;
+}
+
+.navbar a:hover {
+    background: var(--glass);
+}
+
+/* MAIN */
+.main {
+    padding-top:110px;
+    display:flex;
+    justify-content:center;
+}
+
+/* CARD */
+.card {
+    width:100%;
+    max-width:650px;
+    padding:2.5rem;
+    border-radius:20px;
+    background: var(--glass);
+    border:1px solid var(--border);
+    backdrop-filter:blur(20px);
+    box-shadow:0 25px 80px rgba(0,0,0,0.7);
+    transition:0.3s; /* added */
+}
+
+/* CARD HOVER (added) */
+.card:hover {
+    transform: translateY(-10px) scale(1.02);
+}
+
+/* TITLE */
+.card h2 {
+    text-align:center;
+    margin-bottom:2rem;
+    font-size:2rem;
+    background: linear-gradient(90deg,#a78bfa,#38bdf8);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+/* GRID */
+.grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:1rem;
+}
+
+.full { grid-column: span 2; }
+
+/* INPUT */
+.group {
+    display:flex;
+    flex-direction:column;
+}
+
+.group label {
+    font-size:0.85rem;
+    margin-bottom:4px;
+    color:#cbd5f5;
+}
+
+.group input,
+.group textarea {
+    padding:0.7rem;
+    border-radius:10px;
+    border:1px solid var(--border);
+    background:rgba(255,255,255,0.05);
+    color:white;
+    outline:none;
+}
+
+/* BUTTON */
+button {
+    width:100%;
+    padding:1rem;
+    margin-top:1.5rem;
+    border:none;
+    border-radius:12px;
+    background: linear-gradient(135deg,#6d28d9,#9333ea);
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.3s; /* added */
+}
+
+/* BUTTON HOVER (added) */
+button:hover {
+    transform: translateY(-3px) scale(1.03);
+}
+
+/* PASSWORD STRENGTH */
+.strength {
+    font-size:0.8rem;
+    margin-top:5px;
+}
+
+/* ALERTS */
+.alert {
+    margin-top:1rem;
+    padding:0.8rem;
+    border-radius:8px;
+    text-align:center;
+}
+
+.alert-error {
+    background: rgba(248,113,113,0.1);
+    border:1px solid rgba(248,113,113,0.3);
+    color:#f87171;
+}
+
+.alert-success {
+    background: rgba(34,197,94,0.1);
+    border:1px solid rgba(34,197,94,0.3);
+    color:#22c55e;
+}
+
+.alert-info {
+    background: rgba(59,130,246,0.1);
+    border:1px solid rgba(59,130,246,0.3);
+    color:#3b82f6;
+}
+
+/* MOBILE */
+@media(max-width:768px){
+    .grid { grid-template-columns:1fr; }
+    .full { grid-column: span 1; }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="navbar">
+        <h1>AI Recommender</h1>
+        <ul>
+            <li><a href="{% url 'base' %}"><i data-lucide="home"></i> Home</a></li>
+            <li><a href="{% url 'UserLoginCheck' %}"><i data-lucide="log-in"></i> Login</a></li>
+            <li><a href="{% url 'register' %}"><i data-lucide="user-plus"></i> Register</a></li>
+            <li><a href="{% url 'AdminLoginCheck' %}"><i data-lucide="shield"></i> Admin</a></li>
+        </ul>
+    </div>
+</header>
+
+<div class="main">
+
+<form method="POST" class="card">
+{% csrf_token %}
+
+<h2>Register</h2>
+
+<div class="grid">
+
+<div class="group">
+<label>Name</label>
+{{ form.name }}
+</div>
+
+<div class="group">
+<label>Login ID</label>
+{{ form.loginid }}
+</div>
+
+<div class="group">
+<label>Password</label>
+{{ form.password }}
+<div class="strength" id="strength"></div>
+</div>
+
+<div class="group">
+<label>Mobile</label>
+{{ form.mobile }}
+</div>
+
+<div class="group full">
+<label>Email</label>
+{{ form.email }}
+</div>
+
+<div class="group">
+<label>City</label>
+{{ form.city }}
+</div>
+
+<div class="group">
+<label>State</label>
+{{ form.state }}
+</div>
+
+</div>
+
+<button type="submit">Register</button>
+
+{% if messages %}
+{% for message in messages %}
+<div class="alert 
+{% if message.tags == 'error' %}alert-error
+{% elif message.tags == 'success' %}alert-success
+{% else %}alert-info
+{% endif %}">
+{{ message }}
+</div>
+{% endfor %}
+{% endif %}
+
+</form>
+
+</div>
+
+<script>
+lucide.createIcons();
+
+/* PASSWORD STRENGTH */
+const pass = document.querySelector('input[name="password"]');
+const strength = document.getElementById("strength");
+
+if(pass){
+pass.addEventListener("input", () => {
+    let val = pass.value;
+
+    if(val.length < 6){
+        strength.textContent = "Weak (min 6 characters)";
+        strength.style.color = "#f87171";
+    }
+    else if(val.match(/[A-Z]/) && val.match(/[0-9]/)){
+        strength.textContent = "Strong";
+        strength.style.color = "#22c55e";
+    }
+    else{
+        strength.textContent = "Medium";
+        strength.style.color = "#facc15";
+    }
+});
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>User Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+
+/* ROOT */
+:root {
+    --bg: #020617;
+    --glass: rgba(255,255,255,0.05);
+    --border: rgba(255,255,255,0.1);
+    --text: #e2e8f0;
+    --accent: #8b5cf6;
+}
+
+/* RESET */
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: radial-gradient(circle at top, #1e1b4b, #020617);
+    color: var(--text);
+}
+
+/* NAVBAR */
+header {
+    position: fixed;
+    width: 100%;
+    top: 0;
+    backdrop-filter: blur(20px);
+    background: rgba(2,6,23,0.6);
+    border-bottom: 1px solid var(--border);
+}
+
+.navbar {
+    max-width: 1000px;
+    margin:auto;
+    padding: 1rem;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.navbar h1 {
+    font-weight:600;
+    background: linear-gradient(90deg,#a78bfa,#38bdf8);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.navbar ul {
+    display:flex;
+    gap:1rem;
+    list-style:none;
+}
+
+.navbar a {
+    display:flex;
+    align-items:center;
+    gap:6px;
+    text-decoration:none;
+    color:var(--text);
+    padding:6px 12px;
+    border-radius:8px;
+    transition:0.3s;
+}
+
+.navbar a:hover {
+    background: var(--glass);
+}
+
+/* MAIN */
+.container {
+    max-width: 1000px;
+    margin:110px auto;
+    padding: 0 1rem;
+}
+
+/* SECTION */
+.section {
+    margin-bottom:2rem;
+}
+
+/* 🔥 FIXED DROPDOWN */
+select.search {
+    width:100%;
+    margin-top:10px;
+    padding:0.9rem;
+    border-radius:12px;
+    border:1px solid var(--border);
+    background:rgba(255,255,255,0.05);
+    color:white;
+    appearance:none;
+    cursor:pointer;
+}
+
+/* Dropdown options (important) */
+select.search option {
+    background:#020617;
+    color:#ffffff;
+}
+
+/* Focus effect */
+select.search:focus {
+    outline:none;
+    border:1px solid var(--accent);
+}
+
+/* SEARCH */
+.search-box {
+    display:flex;
+    gap:10px;
+    margin-top:1rem;
+}
+
+.search {
+    flex:1;
+    padding:0.9rem;
+    border-radius:12px;
+    border:1px solid var(--border);
+    background:rgba(255,255,255,0.05);
+    color:white;
+}
+
+/* BUTTON */
+.btn {
+    padding:0.9rem 1.5rem;
+    border-radius:12px;
+    border:none;
+    background: linear-gradient(135deg,#6d28d9,#9333ea);
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.btn:hover {
+    transform:translateY(-2px);
+    box-shadow:0 10px 20px rgba(139,92,246,0.3);
+}
+
+/* GRID */
+.grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:1rem;
+    margin-top:1rem;
+}
+
+/* CARD */
+.card {
+    background: var(--glass);
+    border:1px solid var(--border);
+    padding:1rem;
+    border-radius:14px;
+    transition:0.3s;
+    min-height:80px;
+}
+
+.card:hover {
+    transform:translateY(-5px);
+}
+
+/* EXPLANATION */
+.result-card {
+    background: var(--glass);
+    padding:1rem;
+    border-radius:12px;
+    margin-top:1rem;
+    line-height:1.6;
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+    .search-box {
+        flex-direction:column;
+    }
+
+    .btn {
+        width:100%;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="navbar">
+        <h1>AI Recommender</h1>
+        <ul>
+            <li><a href="{%url 'UserHome'%}"><i data-lucide="home"></i>Home</a></li>
+            <li><a href="{% url 'gemini_recommend' %}"><i data-lucide="sparkles"></i>AI</a></li>
+            <li><a href="{%url 'base'%}"><i data-lucide="log-out"></i>Logout</a></li>
+        </ul>
+    </div>
+</header>
+
+<div class="container">
+
+<div class="section">
+    <h2>Welcome, {{ request.session.loggeduser }}</h2>
+    <p style="opacity:0.7;">AI-powered recommendation using Hybrid + Generative AI</p>
+</div>
+
+<div class="section">
+    <h2>Search Recommendations</h2>
+
+    <form method="POST" action="{% url 'gemini_recommend' %}">
+        {% csrf_token %}
+
+        <!-- CATEGORY -->
+        <select name="category" id="category" class="search" onchange="changePlaceholder()" required>
+            <option value="">Select Category</option>
+            <option value="movies">Movies</option>
+            <option value="songs">Songs</option>
+            <option value="books">Books</option>
+            <option value="products">Products</option>
+            <option value="articles">Articles</option>
+        </select>
+
+        <!-- INPUT -->
+        <div class="search-box">
+            <input type="text" id="query" name="query" class="search" placeholder="Select category first..." required>
+            <button class="btn">Recommend</button>
+        </div>
+    </form>
+</div>
+
+<!-- RECOMMENDATIONS -->
+{% if recommendations %}
+<div class="section">
+    <h2>🎯 Recommendations</h2>
+    <div class="grid">
+        {% for item in recommendations %}
+            {% if item and item|length > 5 %}
+                <div class="card">⭐ {{ item }}</div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- AI SUGGESTIONS -->
+{% if ai_suggestions %}
+<div class="section">
+    <h2>🤖 AI Suggestions</h2>
+    <div class="grid">
+        {% for item in ai_suggestions %}
+            {% if item and item|length > 5 %}
+                <div class="card">✨ {{ item }}</div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- EXPLANATION -->
+{% if explanation %}
+<div class="section">
+    <h2>🧠 Why These Are Recommended</h2>
+    <div class="result-card">
+        {{ explanation }}
+    </div>
+</div>
+{% endif %}
+
+</div>
+
+<script>
+function changePlaceholder(){
+    const category = document.getElementById("category").value;
+    const input = document.getElementById("query");
+
+    const placeholders = {
+        movies: "Enter movie name (e.g. Avengers)",
+        songs: "Enter song or artist (e.g. Arijit Singh)",
+        books: "Enter book or genre",
+        products: "Enter product (e.g. laptop)",
+        articles: "Enter topic (e.g. AI trends)"
+    };
+
+    input.placeholder = placeholders[category] || "Enter search...";
+}
+
+lucide.createIcons();
+</script>
+
+</body>
+</html>
